@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiln & Grain — Furniture, joined by hand and machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,450;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --espresso:#1b1610;
+    --espresso-2:#241d15;
+    --walnut:#6b4226;
+    --walnut-light:#8a5c3c;
+    --brass:#b8874b;
+    --brass-light:#d6ab74;
+    --ivory:#ede6d6;
+    --ivory-dim:#c9c0ac;
+    --forest:#3f4b3b;
+    --line: rgba(237,230,214,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--espresso);
+    color:var(--ivory);
+    font-family:'Inter', sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--brass); color:var(--espresso); }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--brass-light);
+  }
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:600; letter-spacing:-0.01em; }
+
+  /* NAV */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.5rem clamp(1.5rem, 5vw, 4rem);
+    background:linear-gradient(to bottom, rgba(27,22,16,0.9), transparent);
+    backdrop-filter:blur(2px);
+  }
+  .logo{
+    font-family:'Fraunces', serif; font-size:1.15rem; font-weight:600; color:var(--ivory);
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .logo span{ color:var(--brass-light); }
+  nav ul{ list-style:none; display:flex; gap:2.5rem; }
+  nav a{
+    color:var(--ivory-dim); text-decoration:none; font-size:0.88rem; font-weight:500;
+    transition:color 0.25s ease; position:relative;
+  }
+  nav a:hover, nav a:focus-visible{ color:var(--ivory); }
+  nav a:focus-visible{ outline:1px solid var(--brass); outline-offset:4px; }
+
+  /* HERO */
+  .hero{
+    min-height:100svh;
+    display:grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items:center;
+    padding:8rem clamp(1.5rem, 5vw, 4rem) 4rem;
+    gap:2rem;
+    position:relative;
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 60% 50% at 15% 20%, rgba(107,66,38,0.35), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 85% 80%, rgba(184,135,75,0.12), transparent 60%);
+    pointer-events:none;
+  }
+  .hero-copy{ position:relative; z-index:2; }
+  .hero-copy .eyebrow{ margin-bottom:1.25rem; display:block; }
+  .hero h1{
+    font-size:clamp(2.6rem, 5vw, 4.4rem);
+    line-height:1.02;
+    color:var(--ivory);
+    max-width:11ch;
+  }
+  .hero h1 em{ font-style:italic; color:var(--brass-light); font-weight:450; }
+  .hero p.lede{
+    margin-top:1.75rem; max-width:38ch; font-size:1.05rem; line-height:1.65; color:var(--ivory-dim);
+  }
+  .hero-actions{ display:flex; gap:1rem; margin-top:2.5rem; align-items:center; }
+  .btn{
+    font-family:'Inter', sans-serif; font-weight:600; font-size:0.92rem;
+    padding:0.9rem 1.6rem; border-radius:2px; cursor:pointer; border:1px solid transparent;
+    text-decoration:none; display:inline-block; transition:all 0.25s ease;
+  }
+  .btn-primary{ background:var(--brass-light); color:var(--espresso); }
+  .btn-primary:hover{ background:var(--ivory); transform:translateY(-1px); }
+  .btn-ghost{ color:var(--ivory); border-color:var(--line); }
+  .btn-ghost:hover{ border-color:var(--brass-light); color:var(--brass-light); }
+
+  /* 3D TURNTABLE — signature element */
+  .turntable-wrap{
+    position:relative; z-index:2;
+    height:520px;
+    display:flex; align-items:center; justify-content:center;
+    perspective:1600px;
+    cursor:grab;
+    user-select:none;
+    touch-action:pan-y;
+  }
+  .turntable-wrap.dragging{ cursor:grabbing; }
+  .turntable{
+    position:relative;
+    width:280px; height:360px;
+    transform-style:preserve-3d;
+    transition:transform 0.05s linear;
+  }
+  .plate{
+    position:absolute; left:50%; top:50%;
+    width:290px; height:390px;
+    margin:-195px 0 0 -145px;
+    transform-style:preserve-3d;
+    backface-visibility:hidden;
+    border-radius:4px;
+    overflow:hidden;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);
+    border:1px solid rgba(237,230,214,0.08);
+  }
+  .plate img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    filter:saturate(0.9) contrast(1.05);
+  }
+  .plate .tag{
+    position:absolute; left:0.9rem; bottom:0.9rem;
+    font-family:'JetBrains Mono', monospace; font-size:0.68rem;
+    background:rgba(27,22,16,0.72); color:var(--ivory);
+    padding:0.35rem 0.6rem; letter-spacing:0.06em; backdrop-filter:blur(4px);
+  }
+  .turntable-hint{
+    position:absolute; bottom:-2.5rem; left:50%; transform:translateX(-50%);
+    font-family:'JetBrains Mono', monospace; font-size:0.7rem; color:var(--ivory-dim);
+    letter-spacing:0.1em; text-transform:uppercase; white-space:nowrap;
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .turntable-hint svg{ width:14px; height:14px; opacity:0.7; }
+
+  /* SECTIONS shared */
+  section{ padding:7rem clamp(1.5rem, 5vw, 4rem); position:relative; }
+  .section-head{ max-width:46ch; margin-bottom:4rem; }
+  .section-head .eyebrow{ margin-bottom:1rem; }
+  .section-head h2{ font-size:clamp(1.9rem, 3.2vw, 2.6rem); color:var(--ivory); }
+
+  /* PROCESS — real sequence, numbering justified */
+  .process{ background:var(--espresso-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .process-grid{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:0;
+    border-top:1px solid var(--line);
+  }
+  .process-step{
+    padding:2.5rem 1.75rem; border-right:1px solid var(--line);
+    position:relative;
+  }
+  .process-step:last-child{ border-right:none; }
+  .process-step .num{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem; color:var(--brass-light);
+    display:block; margin-bottom:1.25rem;
+  }
+  .process-step h3{ font-size:1.15rem; color:var(--ivory); margin-bottom:0.6rem; font-weight:600; }
+  .process-step p{ font-size:0.9rem; color:var(--ivory-dim); line-height:1.6; }
+
+  /* GALLERY */
+  .gallery{
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    grid-auto-rows:110px;
+    gap:0.75rem;
+  }
+  .g-item{
+    position:relative; overflow:hidden; border-radius:3px;
+    border:1px solid var(--line);
+  }
+  .g-item img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    transition:transform 0.6s cubic-bezier(.2,.8,.2,1), filter 0.4s ease;
+    filter:saturate(0.85);
+  }
+  .g-item:hover img{ transform:scale(1.06); filter:saturate(1.05); }
+  .g-item.a{ grid-column:span 3; grid-row:span 3; }
+  .g-item.b{ grid-column:span 3; grid-row:span 2; }
+  .g-item.c{ grid-column:span 3; grid-row:span 2; }
+  .g-item.d{ grid-column:span 2; grid-row:span 2; }
+  .g-item.e{ grid-column:span 2; grid-row:span 2; }
+  .g-item.f{ grid-column:span 2; grid-row:span 2; }
+  .g-caption{
+    position:absolute; left:0; right:0; bottom:0; padding:0.9rem 1.1rem;
+    background:linear-gradient(to top, rgba(27,22,16,0.85), transparent);
+    font-family:'JetBrains Mono', monospace; font-size:0.7rem; letter-spacing:0.04em;
+    color:var(--ivory);
+  }
+
+  /* MATERIAL STRIP */
+  .materials{ display:flex; gap:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .material{
+    flex:1; padding:2.5rem 1.5rem; border-right:1px solid var(--line);
+    display:flex; flex-direction:column; gap:1rem;
+  }
+  .material:last-child{ border-right:none; }
+  .swatch{ width:100%; height:64px; border-radius:2px; }
+  .material h4{ font-family:'Inter', sans-serif; font-weight:600; font-size:0.95rem; color:var(--ivory); }
+  .material span{ font-family:'JetBrains Mono', monospace; font-size:0.72rem; color:var(--ivory-dim); }
+
+  /* CTA */
+  .cta{
+    text-align:center; padding:8rem clamp(1.5rem, 5vw, 4rem);
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 100%, rgba(184,135,75,0.14), transparent 70%),
+      var(--espresso);
+  }
+  .cta h2{ font-size:clamp(2rem, 4vw, 3.2rem); max-width:16ch; margin:0 auto 1.5rem; color:var(--ivory); }
+  .cta p{ color:var(--ivory-dim); max-width:36ch; margin:0 auto 2.5rem; line-height:1.6; }
+
+  footer{
+    padding:2.5rem clamp(1.5rem, 5vw, 4rem);
+    display:flex; justify-content:space-between; align-items:center;
+    border-top:1px solid var(--line);
+    font-family:'JetBrains Mono', monospace; font-size:0.72rem; color:var(--ivory-dim);
+  }
+
+  @media (max-width: 900px){
+    .hero{ grid-template-columns:1fr; padding-top:7rem; }
+    .turntable-wrap{ order:-1; height:380px; }
+    .process-grid{ grid-template-columns:1fr 1fr; }
+    .process-step{ border-bottom:1px solid var(--line); }
+    .gallery{ grid-template-columns:repeat(2,1fr); grid-auto-rows:150px; }
+    .g-item.a,.g-item.b,.g-item.c,.g-item.d,.g-item.e,.g-item.f{ grid-column:span 1; grid-row:span 2; }
+    .materials{ flex-wrap:wrap; }
+    .material{ flex:1 1 50%; border-bottom:1px solid var(--line); }
+    nav ul{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition-duration:0.01ms !important; animation-duration:0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Kiln <span>&</span> Grain</div>
+  <ul>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#materials">Materials</a></li>
+    <li><a href="#contact">Commission</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Studio 04 — Est. Portland</span>
+    <h1>Furniture cut by <em>machine</em>, finished by <em>hand</em>.</h1>
+    <p class="lede">Kiln & Grain builds cabinetry and casework for people who notice joinery. Every piece starts on the CNC and ends at a workbench, sanded and oiled by someone who signs their name to it.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn btn-primary">Start a commission</a>
+      <a href="#work" class="btn btn-ghost">See the work</a>
+    </div>
+  </div>
+
+  <div class="turntable-wrap" id="turntableWrap">
+    <div class="turntable" id="turntable">
+      <div class="plate" style="transform: rotateY(0deg) translateZ(145px);">
+        <img src="https://picsum.photos/seed/kg-walnut-chair/580/780" alt="Walnut dining chair, three-quarter view">
+        <div class="tag">01 — Dining chair, walnut</div>
+      </div>
+      <div class="plate" style="transform: rotateY(90deg) translateZ(145px);">
+        <img src="https://picsum.photos/seed/kg-console/580/780" alt="Brass-legged console table">
+        <div class="tag">02 — Console, brass inlay</div>
+      </div>
+      <div class="plate" style="transform: rotateY(180deg) translateZ(145px);">
+        <img src="https://picsum.photos/seed/kg-shelving/580/780" alt="Modular oak shelving unit">
+        <div class="tag">03 — Shelving, white oak</div>
+      </div>
+      <div class="plate" style="transform: rotateY(270deg) translateZ(145px);">
+        <img src="https://picsum.photos/seed/kg-stool/580/780" alt="Turned ash stool">
+        <div class="tag">04 — Counter stool, ash</div>
+      </div>
+    </div>
+    <div class="turntable-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3"/></svg>
+      drag to rotate
+    </div>
+  </div>
+</section>
+
+<section class="process" id="process">
+  <div class="section-head" style="padding:0 clamp(1.5rem, 5vw, 4rem); margin-bottom:0; padding-top:5rem; padding-bottom:2.5rem;">
+    <span class="eyebrow">How a piece is made</span>
+    <h2>Four stages, one bench.</h2>
+  </div>
+  <div class="process-grid">
+    <div class="process-step">
+      <span class="num">01</span>
+      <h3>Rough mill</h3>
+      <p>Boards are sourced, moisture-checked, and squared. We mill 20% over spec to let the wood move before it's cut to size.</p>
+    </div>
+    <div class="process-step">
+      <span class="num">02</span>
+      <h3>CNC joinery</h3>
+      <p>Mortises, dadoes, and dovetail sockets are cut on the CNC to a tolerance no hand tool can hold across a run.</p>
+    </div>
+    <div class="process-step">
+      <span class="num">03</span>
+      <h3>Hand fit</h3>
+      <p>Every joint is dry-fit and pared by hand. This is where a machine part becomes a piece of furniture.</p>
+    </div>
+    <div class="process-step">
+      <span class="num">04</span>
+      <h3>Oil & deliver</h3>
+      <p>Three coats of hardwax oil, cured for a week, then hand-delivered and set in place by the maker.</p>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="section-head">
+    <span class="eyebrow">Recent commissions</span>
+    <h2>A few pieces that left the shop.</h2>
+  </div>
+  <div class="gallery">
+    <div class="g-item a"><img src="https://picsum.photos/seed/kg-a/700/700" alt="Walnut dining table with brass leg detail"><div class="g-caption">Dining table — walnut & brass / Seattle, WA</div></div>
+    <div class="g-item b"><img src="https://picsum.photos/seed/kg-b/700/500" alt="Wall-mounted oak media console"><div class="g-caption">Media console — white oak / Austin, TX</div></div>
+    <div class="g-item c"><img src="https://picsum.photos/seed/kg-c/700/500" alt="Built-in bookshelf with ladder"><div class="g-caption">Built-in library — ash / Portland, OR</div></div>
+    <div class="g-item d"><img src="https://picsum.photos/seed/kg-d/500/500" alt="Detail of dovetail joint"><div class="g-caption">Joint detail — hand-cut dovetail</div></div>
+    <div class="g-item e"><img src="https://picsum.photos/seed/kg-e/500/500" alt="Turned wooden stool legs"><div class="g-caption">Counter stools — ash, set of 4</div></div>
+    <div class="g-item f"><img src="https://picsum.photos/seed/kg-f/500/500" alt="Close up of hardwax oil finish"><div class="g-caption">Finish — hardwax oil, satin</div></div>
+  </div>
+</section>
+
+<section class="materials" id="materials">
+  <div class="material">
+    <div class="swatch" style="background:var(--walnut);"></div>
+    <h4>Black walnut</h4>
+    <span>Primary hardwood — table & case work</span>
+  </div>
+  <div class="material">
+    <div class="swatch" style="background:#8a7355;"></div>
+    <h4>White oak</h4>
+    <span>Shelving, built-ins, flooring-adjacent pieces</span>
+  </div>
+  <div class="material">
+    <div class="swatch" style="background:#c9c4b8;"></div>
+    <h4>Ash</h4>
+    <span>Turned legs, stools, steam-bent parts</span>
+  </div>
+  <div class="material">
+    <div class="swatch" style="background:var(--brass-light);"></div>
+    <h4>Brass hardware</h4>
+    <span>Pulls, inlay, and leg caps — cast in-house</span>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <span class="eyebrow">Commission a piece</span>
+  <h2>Tell us what you're missing from a room.</h2>
+  <p>Most commissions start as a rough sketch and a budget. We'll turn it into a drawing, a materials list, and a delivery date.</p>
+  <a href="mailto:studio@kilnandgrain.example" class="btn btn-primary">studio@kilnandgrain.example</a>
+</section>
+
+<footer>
+  <span>© 2026 Kiln & Grain Furniture Co.</span>
+  <span>Portland, OR — by appointment</span>
+</footer>
+
+<script>
+  // Draggable 3D turntable
+  const wrap = document.getElementById('turntableWrap');
+  const table = document.getElementById('turntable');
+  let rotY = -18;
+  let isDown = false;
+  let startX = 0;
+  let startRot = 0;
+  let autoRotate = true;
+  let autoId = null;
+
+  function applyRot(){
+    table.style.transform = `rotateX(-6deg) rotateY(${rotY}deg)`;
+  }
+  applyRot();
+
+  function startAuto(){
+    stopAuto();
+    autoId = setInterval(() => {
+      rotY += 0.12;
+      applyRot();
+    }, 16);
+  }
+  function stopAuto(){
+    if(autoId){ clearInterval(autoId); autoId = null; }
+  }
+  startAuto();
+
+  function pointerDown(x){
+    isDown = true;
+    startX = x;
+    startRot = rotY;
+    stopAuto();
+    wrap.classList.add('dragging');
+  }
+  function pointerMove(x){
+    if(!isDown) return;
+    const delta = (x - startX) * 0.4;
+    rotY = startRot + delta;
+    applyRot();
+  }
+  function pointerUp(){
+    if(!isDown) return;
+    isDown = false;
+    wrap.classList.remove('dragging');
+    setTimeout(() => { if(!isDown) startAuto(); }, 2200);
+  }
+
+  wrap.addEventListener('mousedown', e => pointerDown(e.clientX));
+  window.addEventListener('mousemove', e => pointerMove(e.clientX));
+  window.addEventListener('mouseup', pointerUp);
+
+  wrap.addEventListener('touchstart', e => pointerDown(e.touches[0].clientX), {passive:true});
+  wrap.addEventListener('touchmove', e => pointerMove(e.touches[0].clientX), {passive:true});
+  wrap.addEventListener('touchend', pointerUp);
+
+  wrap.addEventListener('mouseenter', stopAuto);
+  wrap.addEventListener('mouseleave', () => { if(!isDown) startAuto(); });
+</script>
+
+</body>
+</html>
